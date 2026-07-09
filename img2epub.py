@@ -63,7 +63,6 @@ def generate_epub_for(path:str):
                     meta[tokens[0]] = []
                 if len(tokens) > 1:
                     meta[tokens[0]].append(tokens[1].strip())
-                print(meta)
             elif line.strip().startswith(CH_START):
                 chapter.append(Chapter(line.strip()[1:], []))
             else:
