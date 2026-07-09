@@ -3,7 +3,7 @@ import os
 import json 
 from ebooklib import epub
 
-###### TEMPLATE GEN
+###### CONSTANTS 
 
 METAKEY_IDENTIFIER = 'identifier'
 METAKEY_TITLE = 'title'
@@ -11,20 +11,134 @@ METAKEY_LANGUAGE = 'language'
 METAKEY_AUTHOR = 'author'
 METAKEY_FILENAME = 'filename'
 
+META_START = '>'
+CH_START = '|'
+
+###### TEMPLATE GEN
+
 def generate_template_at(path:str):
     with open(os.path.join(path, '.i2e'), 'w') as f:
-        f.write('>' + METAKEY_IDENTIFIER + ' \n')
-        f.write('>' + METAKEY_TITLE + ' \n')
-        f.write('>' + METAKEY_LANGUAGE + ' \n')
-        f.write('>' + METAKEY_AUTHOR + ' \n')
-        f.write('>' + METAKEY_FILENAME + 'result.epub \n')
+        f.write(META_START + METAKEY_IDENTIFIER + ' \n')
+        f.write(META_START + METAKEY_TITLE + ' \n')
+        f.write(META_START + METAKEY_LANGUAGE + ' \n')
+        f.write(META_START + METAKEY_AUTHOR + ' \n')
+        f.write(META_START + METAKEY_FILENAME + ' result.epub \n')
         f.write('\n')
-        f.write('#ch1 title \n')
+        f.write(CH_START + 'ch1 title \n')
         f.write('img/1/path/ \n')
         f.write('img/2/path/ \n')
         f.write('img/3/path/ \n')
 
 
+###### GEN EPUB 
+
+class Chapter:
+    def __init__(self, title=None, imgs=[]):
+        self.title = title
+        self.imgs = imgs
+
+def generate_epub_for(path:str):
+    config_path = os.path.join(path, '.i2e')
+    meta = {
+        METAKEY_IDENTIFIER : [],
+        METAKEY_TITLE : [],
+        METAKEY_LANGUAGE : [],
+        METAKEY_AUTHOR : [], 
+        METAKEY_FILENAME : ['result.epub']
+    }
+    chapter = [Chapter()]
+    images = []
+    
+    # parse config
+    with open(config_path, 'r') as f:
+        conf_lines = f.readlines()
+        for line in conf_lines:
+            if ''.join(line.split()) == '':
+                continue
+            elif line.strip().startswith(META_START):
+                tokens = line.strip()[1:].split(' ')
+                meta[tokens[0]] = tokens[1:]
+            elif line.strip().startswith(CH_START):
+                chapter.append(Chapter(line.strip()[1:], []))
+            else:
+                chapter[-1].imgs.append(line.strip())
+                images.append(line.strip())
+
+    # create book
+    book = epub.EpubBook()
+
+    # set meta
+    if METAKEY_IDENTIFIER in meta and meta[METAKEY_IDENTIFIER]:
+        book.set_identifier(meta[METAKEY_IDENTIFIER][0])
+    if METAKEY_TITLE in meta and meta[METAKEY_TITLE]:
+        book.set_title(meta[METAKEY_TITLE][0])
+    if METAKEY_LANGUAGE in meta and meta[METAKEY_LANGUAGE]:
+        book.set_language(meta[METAKEY_LANGUAGE][0])
+    if METAKEY_AUTHOR in meta and meta[METAKEY_AUTHOR]:
+        for a in meta[METAKEY_AUTHOR]:
+            book.add_author(a)
+
+    # add images 
+    image_id_number = 0
+    for img in images:
+        with open(os.path.join(path, img), 'rb') as img_f:
+            book.add_item(epub.EpubImage(                
+                    uid = "img" + str(image_id_number), 
+                    file_name = os.path.basename(img), 
+                    media_type = "image/" + os.path.splitext(img)[-1].replace(".", ""), 
+                    content = img_f.read()))
+        image_id_number += 1
+
+    # add htmlx
+    htmlx_style_tag = '<link href="globla-style.css" rel="stylesheet">\n'
+    htmlxs = []
+    chapter_index = 0
+    for ch in chapter:
+        htmlx_content = htmlx_style_tag[:]
+        for img in ch.imgs:
+            htmlx_content += '<img alt=' + '"' + os.path.basename(img) + '" ' + 'src=' + '"' + os.path.basename(img) + '"/>\n'
+        current_htmlx = epub.EpubHtml(
+            file_name = 'chapter' + str(chapter_index) + '.htmlx', 
+            uid = 'chapter' + str(chapter_index))
+        current_htmlx.content = htmlx_content
+        book.add_item(current_htmlx)
+        htmlxs.append(current_htmlx)
+        chapter_index += 1
+
+    # add toc 
+    chapter_index = 0
+    toc = []
+    for ch in chapter:
+        if ch.title:
+            toc.append(epub.Link('chapter' + str(chapter_index) + '.htmlx', ch.title, 'chapter' + str(chapter_index) + 'link'))
+        chapter_index += 1
+    book.toc = toc
+
+    # add spine 
+    book.spine = htmlxs
+
+    # add style 
+    book.add_item(epub.EpubItem(
+        uid = "global-style", 
+        file_name = "global-style.css", 
+        media_type = "text/css", 
+        content = '''
+                html, body {
+                    height: 100%;
+                }
+
+                img {
+                    height: 100%;
+                    object-fit: contain;
+                }
+                '''))
+
+    # add ncx and nav
+    book.add_item(epub.EpubNcx())
+    book.add_item(epub.EpubNav())
+
+    # write epub
+    epub.write_epub(os.path.join(path, meta[METAKEY_FILENAME][0]), book)
 
 ###### CLI
 
@@ -35,11 +149,30 @@ def cli_help():
     print('  g [path]: generate epub by config')
 
 def cli_template(path:[str]): 
+    err_count = 0
     for p in path: 
-        generate_template_at(p)
+        try:
+            generate_template_at(p)
+        except: 
+            print('error when generate template at: ', p)
+            err_count += 1
+
+    print('done') 
+    if err_count > 0:
+        print('error count: ', err_count)
 
 def cli_generate(path:[str]): 
-    pass
+    err_count = 0
+    for p in path: 
+        try:
+            generate_epub_for(p)
+        except: 
+            print('error when generate epub at: ', p)
+            err_count += 1
+
+    print('done') 
+    if err_count > 0:
+        print('error count: ', err_count)
 
 argv = sys.argv
 if argv[1] in ('h', 'H', 'help', 'Help'):
