@@ -46,7 +46,7 @@ def generate_epub_for(path:str):
         METAKEY_TITLE : [],
         METAKEY_LANGUAGE : [],
         METAKEY_AUTHOR : [], 
-        METAKEY_FILENAME : ['result.epub']
+        METAKEY_FILENAME : []
     }
     chapter = [Chapter(None, [])]
     images = []
@@ -59,7 +59,11 @@ def generate_epub_for(path:str):
                 continue
             elif line.strip().startswith(META_START):
                 tokens = line.strip()[1:].split(' ', 1)
-                meta[tokens[0]] = tokens[1:]
+                if tokens[0] not in meta:
+                    meta[tokens[0]] = []
+                if len(tokens) > 1:
+                    meta[tokens[0]].append(tokens[1].strip())
+                print(meta)
             elif line.strip().startswith(CH_START):
                 chapter.append(Chapter(line.strip()[1:], []))
             else:
@@ -68,6 +72,9 @@ def generate_epub_for(path:str):
 
     if not chapter[0].imgs:
         chapter.pop(0)
+
+    if not meta[METAKEY_FILENAME]:
+        meta[METAKEY_FILENAME].append('result.epub')
 
     # create book
     book = epub.EpubBook()
@@ -80,7 +87,7 @@ def generate_epub_for(path:str):
     if METAKEY_LANGUAGE in meta and meta[METAKEY_LANGUAGE]:
         book.set_language(meta[METAKEY_LANGUAGE][0])
     if METAKEY_AUTHOR in meta and meta[METAKEY_AUTHOR]:
-        for a in meta[METAKEY_AUTHOR][0].split():
+        for a in meta[METAKEY_AUTHOR]:
             book.add_author(a)
 
     # add images 
