@@ -1,6 +1,6 @@
 import sys
 import os 
-import json 
+import traceback
 from ebooklib import epub
 
 ###### CONSTANTS 
@@ -17,7 +17,8 @@ CH_START = '|'
 ###### TEMPLATE GEN
 
 def generate_template_at(path:str):
-    with open(os.path.join(path, '.i2e'), 'w') as f:
+    p = os.path.join(path, '.i2e')
+    with open(p, 'w', encoding='utf-8') as f:
         f.write(META_START + METAKEY_IDENTIFIER + ' \n')
         f.write(META_START + METAKEY_TITLE + ' \n')
         f.write(META_START + METAKEY_LANGUAGE + ' \n')
@@ -29,6 +30,7 @@ def generate_template_at(path:str):
         f.write('img/2/path/ \n')
         f.write('img/3/path/ \n')
 
+    print('add template at: ', p)
 
 ###### GEN EPUB 
 
@@ -46,23 +48,26 @@ def generate_epub_for(path:str):
         METAKEY_AUTHOR : [], 
         METAKEY_FILENAME : ['result.epub']
     }
-    chapter = [Chapter()]
+    chapter = [Chapter(None, [])]
     images = []
     
     # parse config
-    with open(config_path, 'r') as f:
+    with open(config_path, 'r', encoding='utf-8') as f:
         conf_lines = f.readlines()
         for line in conf_lines:
             if ''.join(line.split()) == '':
                 continue
             elif line.strip().startswith(META_START):
-                tokens = line.strip()[1:].split(' ')
+                tokens = line.strip()[1:].split(' ', 1)
                 meta[tokens[0]] = tokens[1:]
             elif line.strip().startswith(CH_START):
                 chapter.append(Chapter(line.strip()[1:], []))
             else:
                 chapter[-1].imgs.append(line.strip())
                 images.append(line.strip())
+
+    if not chapter[0].imgs:
+        chapter.pop(0)
 
     # create book
     book = epub.EpubBook()
@@ -75,7 +80,7 @@ def generate_epub_for(path:str):
     if METAKEY_LANGUAGE in meta and meta[METAKEY_LANGUAGE]:
         book.set_language(meta[METAKEY_LANGUAGE][0])
     if METAKEY_AUTHOR in meta and meta[METAKEY_AUTHOR]:
-        for a in meta[METAKEY_AUTHOR]:
+        for a in meta[METAKEY_AUTHOR][0].split():
             book.add_author(a)
 
     # add images 
@@ -140,6 +145,8 @@ def generate_epub_for(path:str):
     # write epub
     epub.write_epub(os.path.join(path, meta[METAKEY_FILENAME][0]), book)
 
+    print('epub generated: ', os.path.join(path, meta[METAKEY_FILENAME][0]))
+
 ###### CLI
 
 def cli_help(): 
@@ -155,6 +162,7 @@ def cli_template(path:[str]):
             generate_template_at(p)
         except: 
             print('error when generate template at: ', p)
+            traceback.print_exc()
             err_count += 1
 
     print('done') 
@@ -168,6 +176,7 @@ def cli_generate(path:[str]):
             generate_epub_for(p)
         except: 
             print('error when generate epub at: ', p)
+            traceback.print_exc()
             err_count += 1
 
     print('done') 
@@ -178,9 +187,9 @@ argv = sys.argv
 if argv[1] in ('h', 'H', 'help', 'Help'):
     cli_help()
 elif argv[1] in ('t', 'T', 'template', 'Template'):
-    cli_template(argv[2:])
+    cli_template(argv[2:] if argv[2:] else ['./'])
 elif argv[1] in ('g', 'G', 'generate', 'Generate'):
-    cli_generate(argv[2:])
+    cli_generate(argv[2:] if argv[2:] else ['./'])
 else: 
     print('unknown mode: ', argv[1])
     cli_help()
