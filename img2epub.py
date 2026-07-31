@@ -190,7 +190,9 @@ def cli_generate(path:[str]):
         print('error count: ', err_count)
 
 argv = sys.argv
-if argv[1] in ('h', 'H', 'help', 'Help'):
+if len(argv)  < 2:
+    cli_help()
+elif argv[1] in ('h', 'H', 'help', 'Help'):
     cli_help()
 elif argv[1] in ('t', 'T', 'template', 'Template'):
     cli_template(argv[2:] if argv[2:] else ['./'])
