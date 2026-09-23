@@ -118,7 +118,7 @@ def generate_epub_for(path:str):
         image_id_number += 1
 
     # add xhtml
-    htmlx_style_tag = '<link href="globla-style.css" rel="stylesheet">\n'
+    htmlx_style_tag = '<link href="global-style.css" rel="stylesheet">\n'
     htmlxs = []
     chapter_index = 0
     for ch in chapter:
