@@ -117,7 +117,7 @@ def generate_epub_for(path:str):
                     content = img_f_content))
         image_id_number += 1
 
-    # add htmlx
+    # add xhtml
     htmlx_style_tag = '<link href="globla-style.css" rel="stylesheet">\n'
     htmlxs = []
     chapter_index = 0
@@ -126,7 +126,7 @@ def generate_epub_for(path:str):
         for img in ch.imgs:
             htmlx_content += '<img alt=' + '"' + os.path.basename(img) + '" ' + 'src=' + '"' + os.path.basename(img) + '"/>\n'
         current_htmlx = epub.EpubHtml(
-            file_name = 'chapter' + str(chapter_index) + '.htmlx', 
+            file_name = 'chapter' + str(chapter_index) + '.xhtml', 
             uid = 'chapter' + str(chapter_index))
         current_htmlx.content = htmlx_content
         book.add_item(current_htmlx)
