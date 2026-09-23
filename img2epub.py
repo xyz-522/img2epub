@@ -10,6 +10,7 @@ METAKEY_TITLE = 'title'
 METAKEY_LANGUAGE = 'language'
 METAKEY_AUTHOR = 'author'
 METAKEY_FILENAME = 'filename'
+METAKEY_COVER = 'cover'
 
 META_START = '>'
 CH_START = '|'
@@ -24,6 +25,7 @@ def generate_template_at(path:str):
         f.write(META_START + METAKEY_LANGUAGE + ' \n')
         f.write(META_START + METAKEY_AUTHOR + ' \n')
         f.write(META_START + METAKEY_FILENAME + ' result.epub \n')
+        f.write(META_START + METAKEY_COVER + ' will use first image if cover not specified\n')
         f.write('\n')
         f.write(CH_START + 'ch1 title \n')
         f.write('img/1/path/ \n')
@@ -46,7 +48,8 @@ def generate_epub_for(path:str):
         METAKEY_TITLE : [],
         METAKEY_LANGUAGE : [],
         METAKEY_AUTHOR : [], 
-        METAKEY_FILENAME : []
+        METAKEY_FILENAME : [], 
+        METAKEY_COVER : []
     }
     chapter = [Chapter(None, [])]
     images = []
@@ -89,15 +92,29 @@ def generate_epub_for(path:str):
         for a in meta[METAKEY_AUTHOR]:
             book.add_author(a)
 
+    # add cover if specified
+    cover_specified = False
+    if METAKEY_COVER in meta and meta[METAKEY_COVER]:
+        with open(os.path.join(path, meta[METAKEY_COVER][0]), 'rb') as cover_img:
+            book.set_cover('cover_' + os.path.basename(meta[METAKEY_COVER][0]), cover_img.read())
+            cover_specified = True
+
     # add images 
     image_id_number = 0
     for img in images:
         with open(os.path.join(path, img), 'rb') as img_f:
+            img_f_content = img_f.read()
+
+            # use first image as cover if not specified
+            if not cover_specified and image_id_number == 0:
+                book.set_cover('cover_' + os.path.basename(img), img_f_content)
+
+            # add image as content 
             book.add_item(epub.EpubImage(                
                     uid = "img" + str(image_id_number), 
                     file_name = os.path.basename(img), 
                     media_type = "image/" + os.path.splitext(img)[-1].replace(".", ""), 
-                    content = img_f.read()))
+                    content = img_f_content))
         image_id_number += 1
 
     # add htmlx
