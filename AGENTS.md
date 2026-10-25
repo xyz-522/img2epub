@@ -23,7 +23,7 @@
 
 - Image entries are flattened to their basename; duplicate filenames from different folders collide. XHTML references also use only the basename.
 - `write_epub` swallows `OSError` unless `raise_exceptions` is set, and `img2epub.py:169` ignores its return value. "epub generated" is not proof of success; verify the output file exists.
-- TOC links use `.htmlx` while chapter items are named `.xhtml` (`img2epub.py:141`), so generated TOCs are broken; fix both sides if touching chapter filenames.
+- Chapter filenames and TOC hrefs are generated separately (`img2epub.py:129` and `img2epub.py:141`); keep both on `.xhtml`.
 - Image MIME type is `image/<raw extension>`, so `.jpg` becomes `image/jpg` instead of `image/jpeg`.
 
 ## Verification

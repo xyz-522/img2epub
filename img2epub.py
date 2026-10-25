@@ -138,7 +138,7 @@ def generate_epub_for(path:str):
     toc = []
     for ch in chapter:
         if ch.title:
-            toc.append(epub.Link('chapter' + str(chapter_index) + '.htmlx', ch.title, 'chapter' + str(chapter_index) + 'link'))
+            toc.append(epub.Link('chapter' + str(chapter_index) + '.xhtml', ch.title, 'chapter' + str(chapter_index) + 'link'))
         chapter_index += 1
     book.toc = toc
 

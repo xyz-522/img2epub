@@ -111,7 +111,6 @@ Build output is written to `img2epub.build/` and `img2epub.dist/`.
 
 - Images are embedded using their basename, so image filenames must be unique across the whole book.
 - The image MIME type is derived from the raw extension; for example, `.jpg` is declared as `image/jpg`.
-- Table-of-contents links currently use `.htmlx` while chapter pages use `.xhtml`, so in-reader TOC navigation may not work.
 
 ## License
 

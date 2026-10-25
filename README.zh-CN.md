@@ -111,7 +111,6 @@ python3 -m nuitka --standalone --follow-imports img2epub.py
 
 - 图片以文件名（不含目录）嵌入，因此整本书中的图片文件名必须唯一。
 - 图片 MIME 类型直接根据扩展名生成，例如 `.jpg` 会被声明为 `image/jpg`。
-- 当前电子书目录（TOC）链接使用 `.htmlx`，而章节页面使用 `.xhtml`，因此部分阅读器中的目录跳转可能无法正常工作。
 
 ## 许可证
 
