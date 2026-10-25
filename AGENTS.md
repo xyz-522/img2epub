@@ -2,11 +2,11 @@
 
 ## Scope
 
-`img2epub.py` is the only application file: a small CLI that turns image folders plus a per-folder `.i2e` config into an EPUB. `ebooklib/` is a vendored copy of EbookLib 0.20.0 imported from this repo, not a pip package. There is no package manifest, test suite, linter, or CI.
+`img2epub.py` is the only application file: a small CLI that turns image folders plus a per-folder `.i2e` config into an EPUB. EbookLib 0.20.0 is an external dependency declared in `requirements.txt`, not vendored. There is no packaging manifest, test suite, linter, or CI.
 
 ## Setup and commands
 
-- Runtime deps are `lxml` and `six` (used by the vendored ebooklib): `pip install lxml six`. Use `python3` here; `python` is not installed.
+- Install runtime deps with `python3 -m pip install -r requirements.txt` (`EbookLib==0.20.0` plus `lxml`/`six`). Use `python3` here; `python` is not installed.
 - `python3 img2epub.py` or `... h` - help.
 - `python3 img2epub.py t <dir>` - write `<dir>/.i2e` template (overwrites an existing one).
 - `python3 img2epub.py g <dir>` - build `<dir>/<filename>` from `<dir>/.i2e`; no path means `./`; multiple dirs are handled independently.

@@ -15,17 +15,18 @@
 ## 环境要求
 
 - Python 3
+- EbookLib 0.20.0
 - `lxml`
 - `six`
 
-EbookLib 0.20.0 已内置在 `ebooklib/` 中，无需单独安装。
+所有依赖均列在 `requirements.txt` 中。
 
 ## 安装
 
 ```bash
 git clone https://github.com/xyz-522/img2epub.git
 cd img2epub
-python3 -m pip install lxml six
+python3 -m pip install -r requirements.txt
 ```
 
 ## 快速开始

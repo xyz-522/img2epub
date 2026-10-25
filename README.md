@@ -15,17 +15,18 @@
 ## Requirements
 
 - Python 3
+- EbookLib 0.20.0
 - `lxml`
 - `six`
 
-EbookLib 0.20.0 is vendored in `ebooklib/` and does not need to be installed separately.
+All dependencies are listed in `requirements.txt`.
 
 ## Installation
 
 ```bash
 git clone https://github.com/xyz-522/img2epub.git
 cd img2epub
-python3 -m pip install lxml six
+python3 -m pip install -r requirements.txt
 ```
 
 ## Quick start
