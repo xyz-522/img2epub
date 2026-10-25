@@ -1,0 +1,31 @@
+# AGENTS.md
+
+## Scope
+
+`img2epub.py` is the only application file: a small CLI that turns image folders plus a per-folder `.i2e` config into an EPUB. `ebooklib/` is a vendored copy of EbookLib 0.20.0 imported from this repo, not a pip package. There is no package manifest, test suite, linter, or CI.
+
+## Setup and commands
+
+- Runtime deps are `lxml` and `six` (used by the vendored ebooklib): `pip install lxml six`. Use `python3` here; `python` is not installed.
+- `python3 img2epub.py` or `... h` - help.
+- `python3 img2epub.py t <dir>` - write `<dir>/.i2e` template (overwrites an existing one).
+- `python3 img2epub.py g <dir>` - build `<dir>/<filename>` from `<dir>/.i2e`; no path means `./`; multiple dirs are handled independently.
+- Nuitka reference build: `python -m nuitka --standalone --follow-imports img2epub.py`. `img2epub.build/` and `img2epub.dist/` are gitignored; test with the script, not the prebuilt Windows `.exe`.
+
+## `.i2e` config semantics
+
+- `>key value` metadata: `identifier`, `title`, `language`, `author` (repeatable), `filename`, `cover`.
+- `|chapter title` starts a chapter. Following non-marker lines are image paths relative to the `.i2e` directory, not the CWD.
+- Images before the first `|` form an untitled chapter. Default output is `result.epub`; an omitted cover uses the first image.
+- A freshly generated template contains `>cover will use first image if cover not specified`; that sentence is parsed as a literal filename, so remove or blank the line before `g` or generation fails.
+
+## Gotchas
+
+- Image entries are flattened to their basename; duplicate filenames from different folders collide. XHTML references also use only the basename.
+- `write_epub` swallows `OSError` unless `raise_exceptions` is set, and `img2epub.py:169` ignores its return value. "epub generated" is not proof of success; verify the output file exists.
+- TOC links use `.htmlx` while chapter items are named `.xhtml` (`img2epub.py:141`), so generated TOCs are broken; fix both sides if touching chapter filenames.
+- Image MIME type is `image/<raw extension>`, so `.jpg` becomes `image/jpg` instead of `image/jpeg`.
+
+## Verification
+
+No tests. Run `t` then `g` in a temp directory with real images, then inspect the archive (for example `unzip -l result.epub`) and check chapter, TOC, and image paths.
