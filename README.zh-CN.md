@@ -99,10 +99,10 @@ images/003.jpg
 
 ## 构建独立可执行文件
 
-Nuitka 参考命令保存在 `compile_cmd_nuitka.txt` 中：
+完整的 Nuitka 编译命令保存在 `nuitka_command.txt` 中：
 
 ```bash
-python3 -m nuitka --standalone --follow-imports img2epub.py
+python3 -m nuitka --standalone --follow-imports --include-package=ebooklib --output-filename=img2epub img2epub.py
 ```
 
 构建产物会写入 `img2epub.build/` 和 `img2epub.dist/`。

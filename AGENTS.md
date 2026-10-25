@@ -10,7 +10,7 @@
 - `python3 img2epub.py` or `... h` - help.
 - `python3 img2epub.py t <dir>` - write `<dir>/.i2e` template (overwrites an existing one).
 - `python3 img2epub.py g <dir>` - build `<dir>/<filename>` from `<dir>/.i2e`; no path means `./`; multiple dirs are handled independently.
-- Nuitka reference build: `python -m nuitka --standalone --follow-imports img2epub.py`. `img2epub.build/` and `img2epub.dist/` are gitignored; test with the script, not the prebuilt Windows `.exe`.
+- Nuitka reference build: `python3 -m nuitka --standalone --follow-imports --include-package=ebooklib --output-filename=img2epub img2epub.py` (also stored in `nuitka_command.txt`). `img2epub.build/` and `img2epub.dist/` are gitignored; test with the script, not the prebuilt Windows `.exe`.
 
 ## `.i2e` config semantics
 
