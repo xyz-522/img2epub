@@ -1,6 +1,6 @@
 # img2epub
 
-[English](README.md)
+[English](README.md) | **简体中文**
 
 `img2epub` 是一个将图片集合打包为 EPUB 的命令行小工具。它读取每个目录下的 `.i2e` 配置文件，用该文件控制元数据、章节、图片顺序、封面和输出文件名。
 
@@ -15,7 +15,7 @@
 ## 环境要求
 
 - Python 3
-- EbookLib 0.20.0
+- `EbookLib==0.20.0`
 - `lxml`
 - `six`
 
@@ -32,12 +32,13 @@ python3 -m pip install -r requirements.txt
 ## 快速开始
 
 ```bash
+# 1. 创建目录并将图片复制进去
 mkdir -p books/demo
-# 将图片复制到 books/demo
 
+# 2. 生成可编辑的配置模板
 python3 img2epub.py t books/demo
-# 编辑 books/demo/.i2e，并删除默认的 >cover 占位行
 
+# 3. 删除默认的 >cover 占位行，然后生成 EPUB
 python3 img2epub.py g books/demo
 ```
 
@@ -45,15 +46,15 @@ python3 img2epub.py g books/demo
 
 ## 使用方法
 
-```text
-python3 img2epub.py h              显示帮助
-python3 img2epub.py t [目录 ...]   创建 .i2e 模板
-python3 img2epub.py g [目录 ...]   生成 EPUB
-```
+| 命令 | 说明 |
+| --- | --- |
+| `python3 img2epub.py h` | 显示帮助。 |
+| `python3 img2epub.py t [目录 ...]` | 创建 `.i2e` 模板。 |
+| `python3 img2epub.py g [目录 ...]` | 生成 EPUB。 |
 
 如果不指定目录，则使用 `./`。支持一次处理多个目录，各目录相互独立。`t` 会覆盖已有的 `.i2e` 文件。
 
-## 配置
+## 配置（`.i2e`）
 
 `.i2e` 是存放在图片目录中的逐行配置文件。
 
@@ -95,7 +96,7 @@ images/002.jpg
 images/003.jpg
 ```
 
-`t` 生成的模板包含 `>cover will use first image if cover not specified` 占位行。它不是注释：运行 `g` 前请删除或清空该行，否则这整句话会被当作封面路径，导致生成失败。
+> **注意**：`t` 生成的模板包含 `>cover will use first image if cover not specified` 占位行。它不是注释：运行 `g` 前请删除或清空该行，否则这整句话会被当作封面路径，导致生成失败。
 
 ## 构建独立可执行文件
 
