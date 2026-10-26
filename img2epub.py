@@ -18,7 +18,18 @@ CH_START = '|'
 ###### TEMPLATE GEN
 
 def generate_template_at(path:str):
-    p = os.path.join(path, '.i2e')
+    p = os.path.abspath(path)
+    if os.path.isdir(p):
+        p = os.path.join(p, '.i2e')
+
+    parent = os.path.dirname(p)
+    if not os.path.isdir(parent):
+        print('warning: parent directory does not exist, skipping template: ', p)
+        return
+    if os.path.exists(p):
+        print('warning: template already exists, skipping: ', p)
+        return
+
     with open(p, 'w', encoding='utf-8') as f:
         f.write(META_START + METAKEY_IDENTIFIER + ' \n')
         f.write(META_START + METAKEY_TITLE + ' \n')
@@ -42,7 +53,10 @@ class Chapter:
         self.imgs = imgs
 
 def generate_epub_for(path:str):
-    config_path = os.path.join(path, '.i2e')
+    config_path = os.path.abspath(path)
+    if os.path.isdir(config_path):
+        config_path = os.path.join(config_path, '.i2e')
+    config_dir = os.path.dirname(config_path)
     meta = {
         METAKEY_IDENTIFIER : [],
         METAKEY_TITLE : [],
@@ -95,14 +109,20 @@ def generate_epub_for(path:str):
     # add cover if specified
     cover_specified = False
     if METAKEY_COVER in meta and meta[METAKEY_COVER]:
-        with open(os.path.join(path, meta[METAKEY_COVER][0]), 'rb') as cover_img:
+        cover_path = meta[METAKEY_COVER][0]
+        if not os.path.isabs(cover_path):
+            cover_path = os.path.join(config_dir, cover_path)
+        with open(cover_path, 'rb') as cover_img:
             book.set_cover('cover_' + os.path.basename(meta[METAKEY_COVER][0]), cover_img.read())
             cover_specified = True
 
     # add images 
     image_id_number = 0
     for img in images:
-        with open(os.path.join(path, img), 'rb') as img_f:
+        image_path = img
+        if not os.path.isabs(image_path):
+            image_path = os.path.join(config_dir, image_path)
+        with open(image_path, 'rb') as img_f:
             img_f_content = img_f.read()
 
             # use first image as cover if not specified
@@ -166,9 +186,12 @@ def generate_epub_for(path:str):
     book.add_item(epub.EpubNav())
 
     # write epub
-    epub.write_epub(os.path.join(path, meta[METAKEY_FILENAME][0]), book)
+    output_path = meta[METAKEY_FILENAME][0]
+    if not os.path.isabs(output_path):
+        output_path = os.path.join(config_dir, output_path)
+    epub.write_epub(output_path, book)
 
-    print('epub generated: ', os.path.join(path, meta[METAKEY_FILENAME][0]))
+    print('epub generated: ', output_path)
 
 ###### CLI
 
@@ -180,10 +203,18 @@ def cli_help():
 
 def cli_template(path:[str]): 
     err_count = 0
+    generated_paths = set()
     for p in path: 
         try:
-            generate_template_at(p)
-        except: 
+            target = os.path.abspath(p)
+            if os.path.isdir(target):
+                target = os.path.join(target, '.i2e')
+            normalized_target = os.path.normcase(os.path.normpath(target))
+            if normalized_target in generated_paths:
+                continue
+            generated_paths.add(normalized_target)
+            generate_template_at(target)
+        except Exception:
             print('error when generate template at: ', p)
             traceback.print_exc()
             err_count += 1
@@ -197,9 +228,8 @@ def cli_generate(path:[str]):
     for p in path: 
         try:
             generate_epub_for(p)
-        except: 
-            print('error when generate epub at: ', p)
-            traceback.print_exc()
+        except Exception as e:
+            print('warning: error when generate epub at: ', p, e)
             err_count += 1
 
     print('done') 
