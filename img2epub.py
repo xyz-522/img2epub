@@ -196,10 +196,14 @@ def generate_epub_for(path:str):
 ###### CLI
 
 def cli_help(): 
-    print('useage: ')
-    print('  h: help')
-    print('  t [path]: create template config at path')
-    print('  g [path]: generate epub by config')
+    print('usage:')
+    print('  h: show this help')
+    print('  t [path ...]: create template(s); directory paths use .i2e, file paths use that filename')
+    print('  g [path ...]: generate EPUB(s); directory paths use .i2e, file paths use that config')
+    print('  with no path, both t and g use the current directory.')
+    print('  t skips existing templates and paths whose parent directory does not exist.')
+    print('  g skips missing or invalid config files with a warning.')
+    print('  image, cover, and output paths in a config may be absolute or relative to that config file.')
 
 def cli_template(path:[str]): 
     err_count = 0

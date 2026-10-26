@@ -8,15 +8,15 @@
 
 - Install runtime deps with `python3 -m pip install -r requirements.txt` (`EbookLib==0.20.0` plus `lxml`/`six`). Use `python3` here; `python` is not installed.
 - `python3 img2epub.py` or `... h` - help.
-- `python3 img2epub.py t <dir>` - write `<dir>/.i2e` template (overwrites an existing one).
-- `python3 img2epub.py g <dir>` - build `<dir>/<filename>` from `<dir>/.i2e`; no path means `./`; multiple dirs are handled independently.
+- `python3 img2epub.py t <path> [<path> ...]` - create a template in a directory as `.i2e`, or use a file path as the template filename. Existing targets and missing parent directories are skipped with a warning; repeated targets are processed once.
+- `python3 img2epub.py g <path> [<path> ...]` - build from a directory's `.i2e` or from a specified config file. Missing/invalid configs are skipped with a warning. No path means `./`; multiple paths are handled independently.
 - Nuitka reference build: `python3 -m nuitka --standalone --follow-imports --include-package=ebooklib --output-filename=img2epub img2epub.py` (also stored in `nuitka_command.txt`). `img2epub.build/` and `img2epub.dist/` are gitignored; test with the script, not the prebuilt Windows `.exe`.
 
 ## `.i2e` config semantics
 
 - `>key value` metadata: `identifier`, `title`, `language`, `author` (repeatable), `filename`, `cover`.
-- `|chapter title` starts a chapter. Following non-marker lines are image paths relative to the `.i2e` directory, not the CWD.
-- Images before the first `|` form an untitled chapter. Default output is `result.epub`; an omitted cover uses the first image.
+- `|chapter title` starts a chapter. Following non-marker lines are image paths; absolute paths are used as-is, and relative paths are resolved from the `.i2e` file's directory, not the CWD.
+- Images before the first `|` form an untitled chapter. Default output is `result.epub`; an omitted cover uses the first image. The cover path follows the same absolute/relative rules. The output `filename` path also supports absolute paths; relative output paths are resolved from the `.i2e` file's directory.
 - A freshly generated template contains `>cover will use first image if cover not specified`; that sentence is parsed as a literal filename, so remove or blank the line before `g` or generation fails.
 
 ## Gotchas

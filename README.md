@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-`img2epub` is a small command-line tool for packaging image sets into an EPUB. It reads a per-directory `.i2e` configuration file that controls metadata, chapters, image order, the cover, and the output filename.
+`img2epub` is a small command-line tool for packaging image sets into an EPUB. It reads a `.i2e` configuration file that controls metadata, chapters, image order, the cover, and the output filename.
 
 ## Features
 
@@ -49,10 +49,10 @@ By default, the book is written to `books/demo/result.epub`.
 | Command | Description |
 | --- | --- |
 | `python3 img2epub.py h` | Show help. |
-| `python3 img2epub.py t [dir ...]` | Create `.i2e` template(s). |
-| `python3 img2epub.py g [dir ...]` | Generate EPUB(s). |
+| `python3 img2epub.py t [path ...]` | Create template(s): a directory gets `.i2e`; a file path is used as the template filename. |
+| `python3 img2epub.py g [path ...]` | Generate EPUB(s) from a directory's `.i2e` or from the specified config file. |
 
-If no directory is given, `./` is used. Multiple directories are processed independently. `t` overwrites an existing `.i2e` file.
+If no path is given, `./` is used. Multiple paths are processed independently. `t` skips existing template files and warns if the parent directory does not exist. Duplicate template targets are processed only once. `g` skips missing or invalid config files with a warning.
 
 ## Configuration (`.i2e`)
 
@@ -78,13 +78,13 @@ Metadata lines start with `>`:
 | `title` | Book title. |
 | `language` | Language code, such as `en` or `zh-CN`. |
 | `author` | Author name. May be repeated. |
-| `filename` | Output EPUB filename. Defaults to `result.epub`. |
-| `cover` | Cover image path, relative to the `.i2e` directory. If omitted, the first image is used. |
+| `filename` | Output EPUB path. Defaults to `result.epub`. Relative paths are resolved from the `.i2e` directory; absolute paths are used as-is. |
+| `cover` | Cover image path. Relative paths are resolved from the `.i2e` directory; absolute paths are used as-is. If omitted, the first image is used. |
 
 ### Chapters and images
 
 - `|Chapter title` starts a new chapter.
-- Non-empty lines after a chapter marker are image file paths, resolved relative to the `.i2e` directory.
+- Non-empty lines after a chapter marker are image paths. Relative paths are resolved from the `.i2e` directory; absolute paths are used as-is.
 - Images listed before the first chapter marker are placed in an untitled chapter.
 
 ```ini
